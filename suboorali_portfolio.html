@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Suboor Ali — Mechanical Design Engineer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0d12; --panel:#10151c; --panel-alt:#141b24;
+    --line:#22303c; --line-soft:#1a232c;
+    --cyan:#4ce0ff; --cyan-dim:#2a7f96; --amber:#ffb13c;
+    --text:#e7edf3; --text-dim:#8ca0af; --text-faint:#4d626f;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:15px;line-height:1.6;
+    background-image:linear-gradient(var(--line-soft) 1px,transparent 1px),linear-gradient(90deg,var(--line-soft) 1px,transparent 1px);
+    background-size:48px 48px;}
+  ::selection{background:var(--cyan);color:#00121a;}
+  a{color:var(--cyan);}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  .eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+  .eyebrow::before{content:"";width:18px;height:1px;background:var(--cyan);display:inline-block;}
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif;margin:0;color:var(--text);}
+
+  nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(10,13,18,.86);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:14px 32px;display:flex;justify-content:space-between;align-items:center;}
+  nav .logo{font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.08em;}
+  nav .logo span{color:var(--cyan);}
+  nav ul{list-style:none;display:flex;gap:26px;margin:0;padding:0;align-items:center;}
+  nav ul li a{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-dim);text-decoration:none;transition:color .2s;}
+  nav ul li a:hover{color:var(--cyan);}
+  @media(max-width:900px){nav ul li a.nav-link{display:none;}}
+
+  #adminBtn, #adminBadge{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);color:var(--text-dim);background:transparent;padding:8px 14px;cursor:pointer;transition:all .2s;}
+  #adminBtn:hover{border-color:var(--cyan);color:var(--cyan);}
+  #adminBadge{border-color:var(--amber);color:var(--amber);cursor:default;}
+
+  section{max-width:1080px;margin:0 auto;padding:120px 32px 40px;position:relative;}
+  section+section{border-top:1px solid var(--line-soft);padding-top:80px;}
+  #hero{padding-top:150px;}
+  .titleblock{border:1px solid var(--line);background:var(--panel);position:relative;overflow:hidden;}
+  .tb-main{padding:56px 48px 40px;display:flex;flex-direction:column;gap:18px;}
+  .tb-main h1{font-size:clamp(40px,6vw,72px);font-weight:700;letter-spacing:-.01em;line-height:1.02;}
+  .tb-main h1 .accent{color:var(--cyan);}
+  .role-line{font-family:'JetBrains Mono',monospace;font-size:15px;color:var(--text-dim);}
+  .role-line .sep{color:var(--text-faint);margin:0 8px;}
+  .tb-desc{max-width:620px;color:var(--text-dim);font-size:15px;outline:none;}
+  .tb-cta{display:flex;gap:14px;margin-top:8px;flex-wrap:wrap;}
+  .btn{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:12px 22px;border:1px solid var(--cyan);color:var(--cyan);text-decoration:none;transition:all .2s;background:transparent;cursor:pointer;}
+  .btn:hover{background:var(--cyan);color:#00131a;}
+  .btn.ghost{border-color:var(--line);color:var(--text-dim);}
+  .btn.ghost:hover{border-color:var(--text-dim);background:transparent;color:var(--text);}
+  .btn.small{padding:7px 12px;font-size:10px;}
+  .btn.danger{border-color:#ff5c5c;color:#ff5c5c;}
+  .btn.danger:hover{background:#ff5c5c;color:#150505;}
+  .tb-fields{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);}
+  .tb-field{padding:16px 20px;border-right:1px solid var(--line);}
+  .tb-field:last-child{border-right:none;}
+  .tb-field .k{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;color:var(--text-faint);text-transform:uppercase;margin-bottom:6px;}
+  .tb-field .v{font-family:'JetBrains Mono',monospace;font-size:13px;}
+  .tb-field .v a{color:var(--text);text-decoration:none;border-bottom:1px dotted var(--text-faint);}
+  @media(max-width:720px){.tb-fields{grid-template-columns:repeat(2,1fr);}}
+  .status-line{display:flex;align-items:center;gap:10px;margin-top:26px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-faint);letter-spacing:.1em;text-transform:uppercase;}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+  .sec-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:36px;flex-wrap:wrap;gap:14px;}
+  .sec-head h2{font-size:clamp(26px,3.4vw,36px);}
+  .sec-num{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-faint);letter-spacing:.1em;}
+
+  .about-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:48px;}
+  @media(max-width:760px){.about-grid{grid-template-columns:1fr;}}
+  .about-grid p{color:var(--text-dim);font-size:15.5px;outline:none;}
+  .about-grid p .hl{color:var(--text);font-weight:500;}
+  .stat-list{display:flex;flex-direction:column;border:1px solid var(--line);}
+  .stat{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;}
+  .stat:last-child{border-bottom:none;}
+  .stat .num{font-family:'JetBrains Mono',monospace;font-size:26px;color:var(--cyan);}
+  .stat .label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-dim);letter-spacing:.06em;text-transform:uppercase;text-align:right;}
+
+  .spec-sheet{border:1px solid var(--line);}
+  .spec-row{display:grid;grid-template-columns:220px 1fr;border-bottom:1px solid var(--line);}
+  .spec-row:last-child{border-bottom:none;}
+  .spec-key{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);padding:18px 20px;background:var(--panel);border-right:1px solid var(--line);}
+  .spec-val{padding:16px 22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+  .chip{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-dim);border:1px solid var(--line);padding:5px 10px;white-space:nowrap;transition:all .2s;}
+  .chip:hover{border-color:var(--cyan);color:var(--cyan);}
+  @media(max-width:640px){.spec-row{grid-template-columns:1fr;}.spec-key{border-right:none;border-bottom:1px solid var(--line);}}
+
+  .tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);}
+  .tool-cell{background:var(--panel);padding:20px 16px;text-align:center;}
+  .tool-cell .t-name{font-family:'JetBrains Mono',monospace;font-size:13px;}
+
+  .rev-table{border:1px solid var(--line);}
+  .rev-head{display:grid;grid-template-columns:70px 190px 1fr 90px;background:var(--panel-alt);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint);}
+  .rev-head div{padding:12px 16px;border-right:1px solid var(--line);}
+  .rev-row{display:grid;grid-template-columns:70px 190px 1fr 90px;border-top:1px solid var(--line);}
+  .rev-cell{padding:22px 16px;border-right:1px solid var(--line);}
+  .rev-cell:last-child{border-right:none;}
+  .rev-rev{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-size:15px;font-weight:600;}
+  .rev-period{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-dim);}
+  .rev-role{color:var(--text);font-weight:600;font-size:15px;margin-bottom:4px;font-family:'Space Grotesk',sans-serif;}
+  .rev-org{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-faint);margin-bottom:12px;text-transform:uppercase;letter-spacing:.05em;}
+  .rev-cell ul{margin:0;padding-left:18px;color:var(--text-dim);font-size:14px;}
+  .rev-cell ul li{margin-bottom:6px;}
+  .rev-actions{display:flex;flex-direction:column;gap:6px;justify-content:center;padding:22px 10px;}
+  @media(max-width:760px){.rev-head{display:none;}.rev-row{grid-template-columns:1fr;}.rev-cell{border-right:none;border-bottom:1px solid var(--line);}.rev-actions{flex-direction:row;border-bottom:1px solid var(--line);}}
+
+  .proj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);}
+  .proj-card{background:var(--panel);padding:26px 24px;display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:background .2s;}
+  .proj-card:hover{background:var(--panel-alt);}
+  .proj-dwg{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-faint);letter-spacing:.1em;}
+  .proj-title{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:600;}
+  .proj-desc{color:var(--text-dim);font-size:13.5px;line-height:1.55;}
+  .proj-tag{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--amber);margin-top:auto;padding-top:10px;border-top:1px solid var(--line-soft);}
+  .proj-admin-row{display:flex;gap:8px;margin-top:6px;}
+  .add-card{border:1px dashed var(--line);background:transparent;display:flex;align-items:center;justify-content:center;color:var(--text-faint);font-family:'JetBrains Mono',monospace;font-size:13px;cursor:pointer;min-height:140px;}
+  .add-card:hover{border-color:var(--cyan);color:var(--cyan);}
+
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);}
+  @media(max-width:760px){.two-col{grid-template-columns:1fr;}}
+  .col-panel{background:var(--panel);padding:30px 32px;}
+  .col-panel h3{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.12em;color:var(--cyan);text-transform:uppercase;margin-bottom:20px;}
+  .cert-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line-soft);font-size:13.5px;color:var(--text-dim);}
+  .edu-item{padding:14px 0;border-bottom:1px solid var(--line-soft);}
+  .edu-deg{font-weight:600;color:var(--text);font-size:14.5px;}
+  .edu-meta{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--text-faint);margin-top:4px;}
+  .soft-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px;}
+  .soft-chip{font-family:'JetBrains Mono',monospace;font-size:11.5px;border:1px solid var(--cyan-dim);color:var(--cyan);padding:8px 14px;}
+
+  .gallery-block{margin-bottom:60px;}
+  .gallery-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px;}
+  .gallery-head h3{font-size:19px;}
+  .gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;}
+  .photo-tile{position:relative;border:1px solid var(--line);aspect-ratio:1/1;overflow:hidden;background:var(--panel);}
+  .photo-tile img{width:100%;height:100%;object-fit:cover;display:block;}
+  .photo-tile .cap{position:absolute;bottom:0;left:0;right:0;background:rgba(10,13,18,.75);font-family:'JetBrains Mono',monospace;font-size:10px;padding:6px 8px;color:var(--text-dim);}
+  .photo-del{position:absolute;top:6px;right:6px;background:rgba(10,13,18,.8);border:1px solid #ff5c5c;color:#ff5c5c;width:22px;height:22px;line-height:20px;text-align:center;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:12px;}
+  .photo-empty{color:var(--text-faint);font-family:'JetBrains Mono',monospace;font-size:12px;border:1px dashed var(--line);padding:26px;text-align:center;grid-column:1/-1;}
+  .upload-tile{border:1px dashed var(--line);aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;color:var(--text-faint);font-family:'JetBrains Mono',monospace;font-size:11px;cursor:pointer;text-align:center;padding:8px;}
+  .upload-tile:hover{border-color:var(--cyan);color:var(--cyan);}
+
+  #contact{text-align:center;padding-bottom:60px;}
+  #contact h2{font-size:clamp(30px,5vw,54px);margin-bottom:16px;}
+  #contact p{color:var(--text-dim);max-width:480px;margin:0 auto 30px;}
+  footer{border-top:1px solid var(--line);padding:24px 32px;display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-faint);max-width:1080px;margin:0 auto;flex-wrap:wrap;gap:10px;}
+
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease;}
+  .reveal.in{opacity:1;transform:none;}
+  @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none;}.dot{animation:none;}}
+
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(5,7,10,.78);backdrop-filter:blur(3px);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;}
+  .overlay.show{display:flex;}
+  .modal{background:var(--panel);border:1px solid var(--line);max-width:520px;width:100%;max-height:86vh;overflow-y:auto;}
+  .modal-head{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;}
+  .modal-head h3{font-size:16px;}
+  .modal-close{background:none;border:none;color:var(--text-dim);font-size:20px;cursor:pointer;}
+  .modal-body{padding:22px;display:flex;flex-direction:column;gap:14px;}
+  .field label{display:block;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);margin-bottom:6px;}
+  .field input,.field textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);padding:10px 12px;font-family:'Inter',sans-serif;font-size:14px;border-radius:2px;}
+  .field textarea{min-height:90px;resize:vertical;}
+  .field input:focus,.field textarea:focus{outline:none;border-color:var(--cyan);}
+  .modal-foot{padding:16px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;}
+  .hint{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--text-faint);margin-top:-6px;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">SA<span>//</span>MDE</div>
+  <ul>
+    <li><a class="nav-link" href="#about">About</a></li>
+    <li><a class="nav-link" href="#experience">Experience</a></li>
+    <li><a class="nav-link" href="#projects">Projects</a></li>
+    <li><a class="nav-link" href="#gallery">Gallery</a></li>
+    <li><a class="nav-link" href="#contact">Contact</a></li>
+    <li id="adminArea"><button id="adminBtn" onclick="openLogin()">Admin Login</button></li>
+  </ul>
+</nav>
+
+<section id="hero">
+  <div class="titleblock">
+    <div class="tb-main">
+      <div class="eyebrow">Mechanical Design Engineer</div>
+      <h1>SUBOOR <span class="accent">ALI</span></h1>
+      <div class="role-line">DEFENSE ENCLOSURES <span class="sep">/</span> PANEL &amp; SWITCHGEAR DESIGN <span class="sep">/</span> REVERSE ENGINEERING <span class="sep">/</span> FEA</div>
+      <p class="tb-desc" id="heroDesc" contenteditable="false">Designing MIL-grade enclosures, panel &amp; switchgear systems, and CNC-ready mechanical assemblies for defense and industrial platforms — from concept through validated, production-ready drawings.</p>
+      <div class="tb-cta">
+        <a href="#projects" class="btn">View Projects</a>
+        <a href="#contact" class="btn ghost">Get in Touch</a>
+      </div>
+      <div class="status-line"><span class="dot"></span> Open to Design Engineer roles — Panel, Switchgear &amp; Defense Systems</div>
+    </div>
+    <div class="tb-fields">
+      <div class="tb-field"><div class="k">Location</div><div class="v">Bhopal, India</div></div>
+      <div class="tb-field"><div class="k">Phone</div><div class="v"><a href="tel:+917049238410">+91 70492 38410</a></div></div>
+      <div class="tb-field"><div class="k">Email</div><div class="v"><a href="mailto:suboorali007@gmail.com">suboorali007@gmail.com</a></div></div>
+      <div class="tb-field"><div class="k">LinkedIn</div><div class="v"><a href="https://www.linkedin.com/in/suboor-ali-679a871a" target="_blank" rel="noopener">/suboor-ali-679a871a</a></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="sec-head reveal"><h2>About</h2><div class="sec-num">SHEET 01 / SUMMARY</div></div>
+  <div class="about-grid reveal">
+    <p id="aboutText" contenteditable="false">
+      Mechanical Design Engineer with <span class="hl">2 years</span> of industry experience in military-grade and automotive product development. Specialized in <span class="hl">defense enclosure design</span>, reverse engineering of Russian-origin equipment, certified MIL-grade testing, FEA &amp; crash simulations, CNC-ready models, and surface modeling.
+      <br><br>
+      Delivered systems for <span class="hl">DRDO</span>, <span class="hl">NPOL</span>, and <span class="hl">Tata Advanced Systems</span>. Proficient in SolidWorks, Siemens NX, and ANSYS, with strong exposure to MIL-STD validation, DFM, and high-reliability design — now extending that foundation into panel &amp; switchgear enclosure design.
+    </p>
+    <div class="stat-list">
+      <div class="stat"><span class="num">2+</span><span class="label">Years of Industry Experience</span></div>
+      <div class="stat"><span class="num">9</span><span class="label">Key Engineering Projects Delivered</span></div>
+      <div class="stat"><span class="num">18%</span><span class="label">Weight Reduction — DRDO Enclosure</span></div>
+      <div class="stat"><span class="num">6</span><span class="label">Certifications in CAE &amp; Fabrication</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="sec-head reveal"><h2>Core Skills</h2><div class="sec-num">SHEET 02 / SPECIFICATION</div></div>
+  <div class="spec-sheet reveal">
+    <div class="spec-row"><div class="spec-key">Design &amp; Modeling</div><div class="spec-val"><span class="chip">Mechanical Design</span><span class="chip">3D CAD Modeling</span><span class="chip">Surface Modeling (Class A/B)</span><span class="chip">Automotive Plastic Parts</span></div></div>
+    <div class="spec-row"><div class="spec-key">Simulation</div><div class="spec-val"><span class="chip">FEA — Static</span><span class="chip">FEA — Thermal</span><span class="chip">FEA — Vibration</span><span class="chip">FEA — Impact</span><span class="chip">Crash Simulation</span></div></div>
+    <div class="spec-row"><div class="spec-key">Defense &amp; MIL-Grade</div><div class="spec-val"><span class="chip">Defense Product Design</span><span class="chip">Certified MIL-STD Testing</span><span class="chip">Reverse Engineering</span><span class="chip">Legacy Part Redesign</span></div></div>
+    <div class="spec-row"><div class="spec-key">Enclosure &amp; Panel</div><div class="spec-val"><span class="chip">IP55 / IP65 Enclosure Design</span><span class="chip">Panel &amp; Switchgear Design</span><span class="chip">Busbar Layout &amp; Sizing</span><span class="chip">Fabrication Drawings</span><span class="chip">BOM Preparation</span></div></div>
+    <div class="spec-row"><div class="spec-key">Manufacturing</div><div class="spec-val"><span class="chip">CNC Machining</span><span class="chip">Sheet Metal Design</span><span class="chip">Laser Cutting</span><span class="chip">Bending</span></div></div>
+    <div class="spec-row"><div class="spec-key">Quality &amp; Standards</div><div class="spec-val"><span class="chip">GD&amp;T</span><span class="chip">Tolerance Stack-Up</span><span class="chip">DFM</span></div></div>
+  </div>
+</section>
+
+<section id="tools">
+  <div class="sec-head reveal"><h2>Technical Tools</h2><div class="sec-num">SHEET 03 / SOFTWARE</div></div>
+  <div class="tools-grid reveal">
+    <div class="tool-cell"><div class="t-name">SolidWorks</div></div><div class="tool-cell"><div class="t-name">Siemens NX</div></div>
+    <div class="tool-cell"><div class="t-name">ANSYS</div></div><div class="tool-cell"><div class="t-name">AutoCAD</div></div>
+    <div class="tool-cell"><div class="t-name">KeyShot</div></div><div class="tool-cell"><div class="t-name">CNC Machining</div></div>
+    <div class="tool-cell"><div class="t-name">3D Printing</div></div><div class="tool-cell"><div class="t-name">Laser Cutting</div></div>
+    <div class="tool-cell"><div class="t-name">Sheet Metal Fab.</div></div><div class="tool-cell"><div class="t-name">MS Office</div></div>
+  </div>
+</section>
+
+<section id="experience">
+  <div class="sec-head reveal">
+    <h2>Experience</h2>
+    <div class="sec-num">SHEET 04 / REVISION HISTORY</div>
+  </div>
+  <div class="rev-table reveal">
+    <div class="rev-head"><div>Rev</div><div>Period</div><div>Role / Description</div><div></div></div>
+    <div id="expList"></div>
+  </div>
+  <div style="margin-top:14px;display:none;" id="addExpWrap"><button class="btn small" onclick="openExpModal(null)">+ Add Experience Entry</button></div>
+</section>
+
+<section id="projects">
+  <div class="sec-head reveal"><h2>Key Projects</h2><div class="sec-num">SHEET 05 / PROJECT DRAWINGS</div></div>
+  <div class="proj-grid reveal" id="projGrid"></div>
+</section>
+
+<section id="credentials">
+  <div class="sec-head reveal"><h2>Credentials</h2><div class="sec-num">SHEET 06 / CERTIFICATIONS &amp; EDUCATION</div></div>
+  <div class="two-col reveal">
+    <div class="col-panel">
+      <h3>Certifications</h3>
+      <div class="cert-item"><span>//</span> Crash Test Simulation — Skyy Skill Academy</div>
+      <div class="cert-item"><span>//</span> Thermal Analysis using ANSYS — BIRT</div>
+      <div class="cert-item"><span>//</span> Surface Modeling — Skyy Skill Academy</div>
+      <div class="cert-item"><span>//</span> Reverse Engineering of Defense Equipment (Russian-Origin)</div>
+      <div class="cert-item"><span>//</span> Certified MIL-Grade Testing &amp; Validation</div>
+      <div class="cert-item"><span>//</span> Welding Training — BIRT</div>
+    </div>
+    <div class="col-panel">
+      <h3>Education</h3>
+      <div class="edu-item"><div class="edu-deg">B.Tech, Mechanical Engineering</div><div class="edu-meta">RGPV University — 2024 — CGPA 7.92</div></div>
+      <div class="edu-item"><div class="edu-deg">12th — Science Stream</div><div class="edu-meta">Model Higher Secondary School, T.T. Nagar, Bhopal (MP Board) — 2020 — 74%</div></div>
+      <div class="edu-item"><div class="edu-deg">10th — State Board</div><div class="edu-meta">Model Higher Secondary School, T.T. Nagar, Bhopal (MP Board) — 2018 — 84%</div></div>
+      <div class="soft-row">
+        <span class="soft-chip">Analytical Thinking</span><span class="soft-chip">Quality Focus</span><span class="soft-chip">Team Collaboration</span><span class="soft-chip">Adaptability</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="gallery">
+  <div class="sec-head reveal"><h2>Gallery</h2><div class="sec-num">SHEET 07 / PHOTOS</div></div>
+
+  <div class="gallery-block reveal">
+    <div class="gallery-head"><h3>Company / Work</h3></div>
+    <div class="gallery-grid" id="gal_company"></div>
+  </div>
+  <div class="gallery-block reveal">
+    <div class="gallery-head"><h3>School / Education</h3></div>
+    <div class="gallery-grid" id="gal_school"></div>
+  </div>
+  <div class="gallery-block reveal">
+    <div class="gallery-head"><h3>Achievements</h3></div>
+    <div class="gallery-grid" id="gal_achievements"></div>
+  </div>
+  <div class="hint" id="galleryHint" style="display:none;">Photos are stored in this browser only. Keep images compressed (under ~500KB each) — browser storage is limited to a few MB total. Use Export Data below to back everything up.</div>
+</section>
+
+<section id="contact">
+  <div class="eyebrow" style="justify-content:center;">Let's Build Something Reliable</div>
+  <h2>Open to Design Engineer<br>opportunities.</h2>
+  <p>Panel &amp; switchgear design, defense enclosures, or mechanical product development — reach out directly.</p>
+  <div class="tb-cta" style="justify-content:center;">
+    <a href="mailto:suboorali007@gmail.com" class="btn">Email Me</a>
+    <a href="https://www.linkedin.com/in/suboor-ali-679a871a" target="_blank" rel="noopener" class="btn ghost">LinkedIn</a>
+  </div>
+  <div style="margin-top:26px;display:none;gap:10px;justify-content:center;" id="adminTools">
+    <button class="btn small ghost" onclick="exportData()">Export Data (Backup)</button>
+    <label class="btn small ghost" style="cursor:pointer;">Import Data<input type="file" accept="application/json" style="display:none;" onchange="importData(event)"></label>
+    <button class="btn small danger" onclick="logout()">Logout Admin</button>
+  </div>
+</section>
+
+<footer>
+  <div>SUBOOR ALI — MECHANICAL DESIGN ENGINEER</div>
+  <div>BHOPAL, INDIA</div>
+</footer>
+
+<!-- LOGIN MODAL -->
+<div class="overlay" id="loginOverlay">
+  <div class="modal">
+    <div class="modal-head"><h3>Admin Login</h3><button class="modal-close" onclick="closeOverlay('loginOverlay')">×</button></div>
+    <div class="modal-body">
+      <div class="field"><label>Password</label><input type="password" id="loginPass" placeholder="Enter admin password"></div>
+      <div class="hint">Default password: <strong>suboor2026</strong> — change it by editing ADMIN_PASSWORD near the top of the &lt;script&gt; in this file.</div>
+    </div>
+    <div class="modal-foot"><button class="btn small" onclick="tryLogin()">Login</button></div>
+  </div>
+</div>
+
+<!-- PROJECT MODAL -->
+<div class="overlay" id="projOverlay">
+  <div class="modal">
+    <div class="modal-head"><h3 id="projModalTitle">Add Project</h3><button class="modal-close" onclick="closeOverlay('projOverlay')">×</button></div>
+    <div class="modal-body">
+      <div class="field"><label>Drawing No.</label><input id="p_dwg" placeholder="DWG—10"></div>
+      <div class="field"><label>Title</label><input id="p_title" placeholder="Project title"></div>
+      <div class="field"><label>Short Description</label><textarea id="p_desc" placeholder="One or two lines shown on the card"></textarea></div>
+      <div class="field"><label>Full Detail (shown when opened)</label><textarea id="p_detail" placeholder="Longer write-up: scope, approach, outcome..."></textarea></div>
+      <div class="field"><label>Tag / Result</label><input id="p_tag" placeholder="e.g. 18% weight reduction"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn small danger" id="projDeleteBtn" onclick="deleteProject()" style="display:none;">Delete</button>
+      <button class="btn small" onclick="saveProject()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROJECT DETAIL VIEW MODAL -->
+<div class="overlay" id="detailOverlay">
+  <div class="modal">
+    <div class="modal-head"><h3 id="detailTitle"></h3><button class="modal-close" onclick="closeOverlay('detailOverlay')">×</button></div>
+    <div class="modal-body">
+      <div class="proj-dwg" id="detailDwg"></div>
+      <p id="detailBody" style="color:var(--text-dim);white-space:pre-wrap;"></p>
+      <div class="proj-tag" id="detailTag"></div>
+    </div>
+  </div>
+</div>
+
+<!-- EXPERIENCE MODAL -->
+<div class="overlay" id="expOverlay">
+  <div class="modal">
+    <div class="modal-head"><h3 id="expModalTitle">Add Experience</h3><button class="modal-close" onclick="closeOverlay('expOverlay')">×</button></div>
+    <div class="modal-body">
+      <div class="field"><label>Rev No.</label><input id="e_rev" placeholder="04"></div>
+      <div class="field"><label>Period</label><input id="e_period" placeholder="SEP 2024 — PRESENT"></div>
+      <div class="field"><label>Role Title</label><input id="e_role" placeholder="Mechanical Design Engineer"></div>
+      <div class="field"><label>Organization</label><input id="e_org" placeholder="Company Name, Location"></div>
+      <div class="field"><label>Bullet Points (one per line)</label><textarea id="e_bullets" placeholder="Designed IP55 panel enclosures...
+Performed FEA using ANSYS..."></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn small danger" id="expDeleteBtn" onclick="deleteExp()" style="display:none;">Delete</button>
+      <button class="btn small" onclick="saveExp()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===================== CONFIG ===================== */
+const ADMIN_PASSWORD = "suboor2026"; // change this, then re-host the file
+
+/* ===================== STATE ===================== */
+let isAdmin = false;
+let editingProjectId = null;
+let editingExpId = null;
+
+const DEFAULT_PROJECTS = [
+  {id:1, dwg:"DWG—01", title:"DRDO Rectifier Enclosure", desc:"Rugged AL7075-T6 enclosure engineered for defense-grade reliability.", detail:"Designed a rugged rectifier enclosure in AL7075-T6 for a DRDO application, focused on maximizing structural reliability while reducing overall mass.", tag:"18% weight reduction"},
+  {id:2, dwg:"DWG—02", title:"Avionics ATR (NPOL)", desc:"Thermally optimized avionics enclosure for demanding operating environments.", detail:"Developed a thermally optimized Air Transport Rack enclosure for NPOL avionics, balancing heat dissipation with mechanical protection.", tag:"Thermal optimization"},
+  {id:3, dwg:"DWG—03", title:"Tata Advanced Systems", desc:"Defense enclosure sheet metal design delivered to production-ready standard.", detail:"Delivered sheet metal design for a defense enclosure programme with Tata Advanced Systems, taking the design from concept to production-ready drawings.", tag:"Sheet metal design"},
+  {id:4, dwg:"DWG—04", title:"Russian Equipment Reverse Engineering", desc:"Form-fit-function reconstruction of legacy hardware with full documentation.", detail:"Reverse engineered legacy Russian-origin equipment, reconstructing form-fit-function CAD models and complete engineering documentation for CNC-ready manufacturing.", tag:"Reverse engineering"},
+  {id:5, dwg:"DWG—05", title:"Missile Test Jigs & Fixtures", desc:"High-accuracy structural tooling built for repeatable test conditions.", detail:"Designed high-accuracy jigs and fixtures for missile testing, ensuring repeatable alignment and structural stability across test cycles.", tag:"Precision tooling"},
+  {id:6, dwg:"DWG—06", title:"Automotive Crash Simulation", desc:"Frontal and side impact analysis supporting structural safety validation.", detail:"Ran frontal and side impact crash simulations for automotive structural components, supporting design validation against safety requirements.", tag:"Crash / impact FEA"},
+  {id:7, dwg:"DWG—07", title:"Piston Thermal Barrier Coating", desc:"Coated piston design improving high-temperature operating tolerance.", detail:"Modeled thermal barrier-coated pistons and ran FEA to validate improved high-temperature performance.", tag:"15% temp. resistance gain"},
+  {id:8, dwg:"DWG—08", title:"Five-Fold Panel IP55", desc:"Multi-fold panel enclosure engineered and validated for ingress protection.", detail:"Designed a five-fold panel enclosure meeting IP55 ingress protection requirements, validated through certified testing.", tag:"Passed IP55 test"},
+  {id:9, dwg:"DWG—09", title:"CO2 Laser Machine", desc:"Designed machine structure and assembly for non-metal cutting/engraving.", detail:"Designed the structural frame and machine assembly for a CO2 laser system used for non-metal cutting and engraving applications.", tag:"Machine design"}
+];
+
+const DEFAULT_EXPERIENCE = [
+  {id:3, rev:"03", period:"SEP 2024 — PRESENT", role:"Mechanical Design Engineer", org:"Aartech Solonics Limited, Mandideep", bullets:[
+    "Designed IP55 five-fold panel enclosures for defense and industrial systems",
+    "Performed thermal, structural & vibration FEA using ANSYS",
+    "Supported certified MIL-grade testing (vibration, shock, thermal, IP, corrosion)",
+    "Executed reverse engineering of Russian-origin equipment into CNC-ready CAD",
+    "Prepared manufacturing drawings, BOMs, tolerance stacks & validation documents",
+    "Coordinated with fabrication & production teams on panel manufacturing drawings and BOMs",
+    "Designed a container/enclosure for an ultra-capacitor-based energy storage system, incorporating ventilation & thermal management",
+    "Designed Power Distribution Boxes (PDB) and AC Distribution Boards (ACDB)"
+  ]},
+  {id:2, rev:"02", period:"JAN 2024 — AUG 2024", role:"Apprentice — R&D", org:"Aartech Solonics Limited", bullets:[
+    "Supported defense enclosure prototyping and environmental testing",
+    "Assisted in design documentation, BOMs, and vendor coordination"
+  ]},
+  {id:1, rev:"01", period:"JUN 2023 — DEC 2023", role:"Intern — Mechanical Design", org:"Aartech Solonics Limited", bullets:[
+    "Modeled thermal barrier-coated pistons and ran FEA simulations",
+    "Created CNC-ready designs and assisted in fabrication supervision"
+  ]}
+];
+
+/* ===================== STORAGE HELPERS ===================== */
+function load(key, fallback){
+  try{
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  }catch(e){ return fallback; }
+}
+function save(key, value){
+  try{ localStorage.setItem(key, JSON.stringify(value)); }catch(e){ alert("Storage full or unavailable. Try removing a few photos, or use Export Data to back up."); }
+}
+
+let projects = load('pf_projects', DEFAULT_PROJECTS);
+let experience = load('pf_experience', DEFAULT_EXPERIENCE);
+let galleries = load('pf_galleries', {company:[], school:[], achievements:[]});
+
+/* ===================== RENDER ===================== */
+function renderProjects(){
+  const grid = document.getElementById('projGrid');
+  grid.innerHTML = '';
+  projects.forEach(p=>{
+    const card = document.createElement('div');
+    card.className = 'proj-card';
+    card.onclick = (e)=>{ if(e.target.closest('.proj-admin-row')) return; openDetail(p); };
+    card.innerHTML = `
+      <div class="proj-dwg">${p.dwg}</div>
+      <div class="proj-title">${p.title}</div>
+      <div class="proj-desc">${p.desc}</div>
+      <div class="proj-tag">${p.tag}</div>
+      <div class="proj-admin-row admin-only" style="display:${isAdmin?'flex':'none'};">
+        <button class="btn small ghost" onclick="openProjModal(${p.id})">Edit</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+  if(isAdmin){
+    const addCard = document.createElement('div');
+    addCard.className = 'add-card';
+    addCard.innerText = '+ Add Project';
+    addCard.onclick = ()=>openProjModal(null);
+    grid.appendChild(addCard);
+  }
+}
+
+function renderExperience(){
+  const list = document.getElementById('expList');
+  list.innerHTML = '';
+  experience.forEach(x=>{
+    const row = document.createElement('div');
+    row.className = 'rev-row';
+    row.innerHTML = `
+      <div class="rev-cell rev-rev">${x.rev}</div>
+      <div class="rev-cell rev-period">${x.period}</div>
+      <div class="rev-cell">
+        <div class="rev-role">${x.role}</div>
+        <div class="rev-org">${x.org}</div>
+        <ul>${x.bullets.map(b=>`<li>${b}</li>`).join('')}</ul>
+      </div>
+      <div class="rev-actions admin-only" style="display:${isAdmin?'flex':'none'};">
+        <button class="btn small ghost" onclick="openExpModal(${x.id})">Edit</button>
+      </div>
+    `;
+    list.appendChild(row);
+  });
+  document.getElementById('addExpWrap').style.display = isAdmin ? 'block':'none';
+}
+
+function renderGallery(key, elId){
+  const el = document.getElementById(elId);
+  el.innerHTML = '';
+  const items = galleries[key] || [];
+  if(items.length === 0 && !isAdmin){
+    el.innerHTML = '<div class="photo-empty">No photos added yet.</div>';
+  }
+  items.forEach(photo=>{
+    const tile = document.createElement('div');
+    tile.className = 'photo-tile';
+    tile.innerHTML = `<img src="${photo.src}" alt="${photo.caption||''}">
+      ${photo.caption? `<div class="cap">${photo.caption}</div>`:''}
+      ${isAdmin? `<div class="photo-del" onclick="deletePhoto('${key}','${photo.id}')">×</div>`:''}`;
+    el.appendChild(tile);
+  });
+  if(isAdmin){
+    const uploadTile = document.createElement('label');
+    uploadTile.className = 'upload-tile';
+    uploadTile.innerHTML = `+ Add Photo<input type="file" accept="image/*" multiple style="display:none;">`;
+    uploadTile.querySelector('input').onchange = (e)=>handleUpload(e, key);
+    el.appendChild(uploadTile);
+  }
+}
+
+function renderAllGalleries(){
+  renderGallery('company','gal_company');
+  renderGallery('school','gal_school');
+  renderGallery('achievements','gal_achievements');
+}
+
+function renderAll(){
+  renderProjects();
+  renderExperience();
+  renderAllGalleries();
+  document.getElementById('adminTools').style.display = isAdmin ? 'flex':'none';
+  document.getElementById('galleryHint').style.display = isAdmin ? 'block':'none';
+  document.getElementById('heroDesc').setAttribute('contenteditable', isAdmin ? 'true':'false');
+  document.getElementById('aboutText').setAttribute('contenteditable', isAdmin ? 'true':'false');
+  const adminArea = document.getElementById('adminArea');
+  adminArea.innerHTML = isAdmin
+    ? '<span id="adminBadge">● Admin Mode</span>'
+    : '<button id="adminBtn" onclick="openLogin()">Admin Login</button>';
+}
+
+/* ===================== LOGIN ===================== */
+function openLogin(){ document.getElementById('loginOverlay').classList.add('show'); }
+function closeOverlay(id){ document.getElementById(id).classList.remove('show'); }
+function tryLogin(){
+  const val = document.getElementById('loginPass').value;
+  if(val === ADMIN_PASSWORD){
+    isAdmin = true;
+    closeOverlay('loginOverlay');
+    document.getElementById('loginPass').value = '';
+    renderAll();
+  } else {
+    alert('Incorrect password.');
+  }
+}
+function logout(){
+  isAdmin = false;
+  renderAll();
+}
+
+/* ===================== PROJECTS CRUD ===================== */
+function openProjModal(id){
+  editingProjectId = id;
+  const isNew = id === null;
+  document.getElementById('projModalTitle').innerText = isNew ? 'Add Project':'Edit Project';
+  document.getElementById('projDeleteBtn').style.display = isNew ? 'none':'inline-block';
+  const p = isNew ? {dwg:'',title:'',desc:'',detail:'',tag:''} : projects.find(x=>x.id===id);
+  document.getElementById('p_dwg').value = p.dwg;
+  document.getElementById('p_title').value = p.title;
+  document.getElementById('p_desc').value = p.desc;
+  document.getElementById('p_detail').value = p.detail || '';
+  document.getElementById('p_tag').value = p.tag;
+  document.getElementById('projOverlay').classList.add('show');
+}
+function saveProject(){
+  const data = {
+    dwg: document.getElementById('p_dwg').value.trim() || 'DWG—XX',
+    title: document.getElementById('p_title').value.trim() || 'Untitled Project',
+    desc: document.getElementById('p_desc').value.trim(),
+    detail: document.getElementById('p_detail').value.trim(),
+    tag: document.getElementById('p_tag').value.trim()
+  };
+  if(editingProjectId === null){
+    data.id = Date.now();
+    projects.push(data);
+  } else {
+    const idx = projects.findIndex(x=>x.id===editingProjectId);
+    projects[idx] = {...projects[idx], ...data};
+  }
+  save('pf_projects', projects);
+  closeOverlay('projOverlay');
+  renderProjects();
+}
+function deleteProject(){
+  if(!confirm('Delete this project?')) return;
+  projects = projects.filter(x=>x.id!==editingProjectId);
+  save('pf_projects', projects);
+  closeOverlay('projOverlay');
+  renderProjects();
+}
+function openDetail(p){
+  document.getElementById('detailTitle').innerText = p.title;
+  document.getElementById('detailDwg').innerText = p.dwg;
+  document.getElementById('detailBody').innerText = p.detail || p.desc;
+  document.getElementById('detailTag').innerText = p.tag;
+  document.getElementById('detailOverlay').classList.add('show');
+}
+
+/* ===================== EXPERIENCE CRUD ===================== */
+function openExpModal(id){
+  editingExpId = id;
+  const isNew = id === null;
+  document.getElementById('expModalTitle').innerText = isNew ? 'Add Experience':'Edit Experience';
+  document.getElementById('expDeleteBtn').style.display = isNew ? 'none':'inline-block';
+  const x = isNew ? {rev:'',period:'',role:'',org:'',bullets:[]} : experience.find(e=>e.id===id);
+  document.getElementById('e_rev').value = x.rev;
+  document.getElementById('e_period').value = x.period;
+  document.getElementById('e_role').value = x.role;
+  document.getElementById('e_org').value = x.org;
+  document.getElementById('e_bullets').value = (x.bullets||[]).join('\n');
+  document.getElementById('expOverlay').classList.add('show');
+}
+function saveExp(){
+  const data = {
+    rev: document.getElementById('e_rev').value.trim() || '00',
+    period: document.getElementById('e_period').value.trim(),
+    role: document.getElementById('e_role').value.trim() || 'Untitled Role',
+    org: document.getElementById('e_org').value.trim(),
+    bullets: document.getElementById('e_bullets').value.split('\n').map(s=>s.trim()).filter(Boolean)
+  };
+  if(editingExpId === null){
+    data.id = Date.now();
+    experience.unshift(data);
+  } else {
+    const idx = experience.findIndex(x=>x.id===editingExpId);
+    experience[idx] = {...experience[idx], ...data};
+  }
+  save('pf_experience', experience);
+  closeOverlay('expOverlay');
+  renderExperience();
+}
+function deleteExp(){
+  if(!confirm('Delete this experience entry?')) return;
+  experience = experience.filter(x=>x.id!==editingExpId);
+  save('pf_experience', experience);
+  closeOverlay('expOverlay');
+  renderExperience();
+}
+
+/* ===================== GALLERY ===================== */
+function handleUpload(e, key){
+  const files = Array.from(e.target.files || []);
+  let remaining = files.length;
+  if(remaining === 0) return;
+  files.forEach(file=>{
+    const reader = new FileReader();
+    reader.onload = (ev)=>{
+      galleries[key] = galleries[key] || [];
+      galleries[key].push({id: Date.now()+Math.random().toString(16).slice(2), src: ev.target.result, caption:''});
+      remaining--;
+      if(remaining === 0){
+        save('pf_galleries', galleries);
+        renderAllGalleries();
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function deletePhoto(key, id){
+  galleries[key] = (galleries[key]||[]).filter(p=>p.id!==id);
+  save('pf_galleries', galleries);
+  renderAllGalleries();
+}
+
+/* ===================== ABOUT / HERO TEXT EDIT ===================== */
+document.addEventListener('blur', function(e){
+  if(e.target && e.target.id === 'heroDesc'){
+    localStorage.setItem('pf_heroDesc', e.target.innerHTML);
+  }
+  if(e.target && e.target.id === 'aboutText'){
+    localStorage.setItem('pf_aboutText', e.target.innerHTML);
+  }
+}, true);
+(function loadTextEdits(){
+  const hero = localStorage.getItem('pf_heroDesc');
+  const about = localStorage.getItem('pf_aboutText');
+  if(hero) document.getElementById('heroDesc').innerHTML = hero;
+  if(about) document.getElementById('aboutText').innerHTML = about;
+})();
+
+/* ===================== EXPORT / IMPORT ===================== */
+function exportData(){
+  const bundle = {
+    projects, experience, galleries,
+    heroDesc: document.getElementById('heroDesc').innerHTML,
+    aboutText: document.getElementById('aboutText').innerHTML
+  };
+  const blob = new Blob([JSON.stringify(bundle, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'portfolio-backup.json'; a.click();
+  URL.revokeObjectURL(url);
+}
+function importData(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev)=>{
+    try{
+      const bundle = JSON.parse(ev.target.result);
+      if(bundle.projects) { projects = bundle.projects; save('pf_projects', projects); }
+      if(bundle.experience) { experience = bundle.experience; save('pf_experience', experience); }
+      if(bundle.galleries) { galleries = bundle.galleries; save('pf_galleries', galleries); }
+      if(bundle.heroDesc) { document.getElementById('heroDesc').innerHTML = bundle.heroDesc; localStorage.setItem('pf_heroDesc', bundle.heroDesc); }
+      if(bundle.aboutText) { document.getElementById('aboutText').innerHTML = bundle.aboutText; localStorage.setItem('pf_aboutText', bundle.aboutText); }
+      renderAll();
+      alert('Data imported successfully.');
+    }catch(err){ alert('Invalid backup file.'); }
+  };
+  reader.readAsText(file);
+}
+
+/* ===================== SCROLL REVEAL ===================== */
+const revealEls = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+}, {threshold:0.12});
+revealEls.forEach(el=>io.observe(el));
+
+/* ===================== INIT ===================== */
+renderAll();
+</script>
+
+</body>
+</html>
